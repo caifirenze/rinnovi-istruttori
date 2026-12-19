@@ -133,9 +133,8 @@ export function ReviewStep(props: {
               {eff.memberId && (
                 <button class="small primary" onClick={(e) => { e.stopPropagation(); props.assign(g.key, eff.memberId); }}>✓ Conferma</button>
               )}
-              {!eff.memberId && (
-                <button class="small ghost" onClick={(e) => { e.stopPropagation(); props.assign(g.key, null); }}>Ignora</button>
-              )}
+              {/* sempre disponibile: anche con una persona proposta o dopo «cambia» */}
+              <button class="small ghost" title="Non è un istruttore: non considerarlo" onClick={(e) => { e.stopPropagation(); props.assign(g.key, null); }}>Ignora</button>
             </div>
           )}
         </div>

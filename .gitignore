@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-single
+*.local
+# mai committare dati veri dei soci
+*.xlsx
+!esempi/*_finto.xlsx
+*.csv
+.direnv

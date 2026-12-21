@@ -215,3 +215,6 @@ button.chip, label.chip { cursor: pointer; }
 .mdetails dt { color: var(--muted); }
 .mdetails dd { margin: 0; font-variant-numeric: tabular-nums; }
 .mlist .badge { margin-left: 6px; }
+
+.results td.email { overflow-wrap: anywhere; font-size: .88rem; }
+.results td.email a { color: var(--accent); }

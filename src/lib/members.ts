@@ -9,6 +9,7 @@ export interface Member {
   display: string; // "Tommaso Neri"
   cf: string;
   qualifica: string;
+  email: string;
   socioId: string;
   lastYear: number | null;
   nameTokens: string[];
@@ -19,7 +20,7 @@ export interface Member {
   homonym: boolean;
 }
 
-export type MemberField = 'cognome' | 'nome' | 'nominativo' | 'cf' | 'id' | 'qualifica' | 'anno';
+export type MemberField = 'cognome' | 'nome' | 'nominativo' | 'cf' | 'id' | 'qualifica' | 'email' | 'anno';
 
 export interface MemberMapping {
   headerRow: number;
@@ -36,6 +37,7 @@ export const FIELD_LABELS: Record<MemberField, string> = {
   cf: 'Codice fiscale',
   id: 'ID socio / n. tessera',
   qualifica: 'Qualifica',
+  email: 'Email (per contattarli)',
   anno: 'Anno ultimo rinnovo',
 };
 
@@ -46,6 +48,7 @@ const PATTERNS: Record<MemberField, RegExp> = {
   cf: /codice fiscale|^cf$|^c f$|cod fisc/,
   id: /tessera|id socio|codice socio|^id$|matricola|n socio|numero socio|^socio n|codice cai|cod socio/,
   qualifica: /qualific|^titolo|titolo istrut/,
+  email: /mail|posta elettronica|^pec$/,
   anno: /rinnov|ultimo anno|anno.*(iscriz|tesser|associat|quota|bollino)|^quota|bollino|ultima quota|anno ultimo/,
 };
 
@@ -130,6 +133,7 @@ export function parseMembers(rows: Grid, map: MemberMapping): Member[] {
       cf,
       socioId,
       qualifica: get(row, 'qualifica'),
+      email: get(row, 'email').replace(/^mailto:/i, ''),
       lastYear: map.cols.anno === undefined ? null : parseYear(row[map.cols.anno]),
       nameTokens: tokens(nome),
       surnameTokens: tokens(cognome),

@@ -2,7 +2,7 @@ import { FIELD_LABELS, guessMemberMapping, type Member, type MemberField } from 
 import type { MembersSource } from '../state';
 import { DropZone, GridPreview, RowFilterControl, Select, colOptions } from './common';
 
-const FIELDS: MemberField[] = ['cognome', 'nome', 'nominativo', 'id', 'cf', 'qualifica', 'anno'];
+const FIELDS: MemberField[] = ['cognome', 'nome', 'nominativo', 'id', 'cf', 'qualifica', 'email', 'anno'];
 
 export function MembersStep(props: {
   src: MembersSource | null;
@@ -101,10 +101,10 @@ export function MembersStep(props: {
 
       {members.length > 0 && (
         <table class="list">
-          <thead><tr><th>Nome</th><th>ID socio</th><th>Codice fiscale</th><th>Qualifica</th><th>Ultimo rinnovo</th></tr></thead>
+          <thead><tr><th>Nome</th><th>ID socio</th><th>Codice fiscale</th><th>Qualifica</th><th>Email</th><th>Ultimo rinnovo</th></tr></thead>
           <tbody>
             {members.slice(0, 6).map((x) => (
-              <tr><td>{x.display}</td><td>{x.socioId}</td><td class="mono">{x.cf}</td><td>{x.qualifica}</td><td>{x.lastYear ?? '—'}</td></tr>
+              <tr><td>{x.display}</td><td>{x.socioId}</td><td class="mono">{x.cf}</td><td>{x.qualifica}</td><td>{x.email}</td><td>{x.lastYear ?? '—'}</td></tr>
             ))}
           </tbody>
           {members.length > 6 && <caption class="muted small">primi 6 di {members.length}</caption>}

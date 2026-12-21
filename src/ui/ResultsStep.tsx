@@ -32,7 +32,7 @@ export function ResultsStep(props: {
   const [maybe, setMaybe] = useState(true);
   const [onlyProblems, setOnlyProblems] = useState(true);
   const [srcOff, setSrcOff] = useState<Set<string>>(new Set());
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'nomi' | 'email' | null>(null);
 
   const enabledSources = props.sources.filter((s) => s.enabled);
   const srcLabel = new Map(props.sources.map((s) => [s.id, s.label]));
@@ -78,10 +78,10 @@ export function ResultsStep(props: {
   }
 
   const exportCsv = () => {
-    const out: (string | number)[][] = [['Cognome', 'Nome', 'ID socio', 'Codice fiscale', 'Ultimo rinnovo', 'Stato', 'Prima uscita', 'N. disponibilità', 'Uscite']];
+    const out: (string | number)[][] = [['Cognome', 'Nome', 'ID socio', 'Codice fiscale', 'Email', 'Ultimo rinnovo', 'Stato', 'Prima uscita', 'N. disponibilità', 'Uscite']];
     for (const r of shown) {
       out.push([
-        r.member.cognome, r.member.nome, r.member.socioId, r.member.cf, r.member.lastYear ?? '', STATUS_LABEL[r.status],
+        r.member.cognome, r.member.nome, r.member.socioId, r.member.cf, r.member.email, r.member.lastYear ?? '', STATUS_LABEL[r.status],
         r.dates[0].date, r.dates.length,
         r.dates.map((d) => `${d.date} ${srcLabel.get(d.source) ?? ''}${d.mark === 'forse' ? ' (forse)' : ''}`).join(', '),
       ]);
@@ -89,8 +89,16 @@ export function ResultsStep(props: {
     download(`rinnovi_${from}_${to}.csv`, toCsv(out));
   };
   const copyNames = async () => {
-    const txt = shown.map((r) => `${r.member.display} (ultimo rinnovo: ${r.member.lastYear ?? 'n.d.'})`).join('\n');
-    try { await navigator.clipboard.writeText(txt); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* */ }
+    const txt = shown
+      .map((r) => `${r.member.display} (ultimo rinnovo: ${r.member.lastYear ?? 'n.d.'})${r.member.email ? ` — ${r.member.email}` : ''}`)
+      .join('\n');
+    try { await navigator.clipboard.writeText(txt); setCopied('nomi'); setTimeout(() => setCopied(null), 2000); } catch { /* */ }
+  };
+  const emails = [...new Set(shown.map((r) => r.member.email).filter(Boolean))];
+  const hasEmail = rows.some((r) => r.member.email);
+  /** indirizzi separati da virgola, da incollare in Ccn */
+  const copyEmails = async () => {
+    try { await navigator.clipboard.writeText(emails.join(', ')); setCopied('email'); setTimeout(() => setCopied(null), 2000); } catch { /* */ }
   };
   const setMonth = (ym: string) => {
     const [y, m] = ym.split('-').map(Number);
@@ -158,7 +166,12 @@ export function ResultsStep(props: {
         <div class="row-between">
           <label class="check"><input type="checkbox" checked={onlyProblems} onChange={() => setOnlyProblems(!onlyProblems)} /> mostra solo chi deve rinnovare</label>
           <div class="btns">
-            <button class="ghost" onClick={copyNames} disabled={!shown.length}>{copied ? 'Copiato ✓' : 'Copia nomi'}</button>
+            <button class="ghost" onClick={copyNames} disabled={!shown.length}>{copied === 'nomi' ? 'Copiato ✓' : 'Copia nomi'}</button>
+            {hasEmail && (
+              <button class="ghost" onClick={copyEmails} disabled={!emails.length} title="Indirizzi separati da virgola, da incollare in Ccn">
+                {copied === 'email' ? 'Copiato ✓' : `Copia email (${emails.length})`}
+              </button>
+            )}
             <button class="ghost" onClick={exportCsv} disabled={!shown.length}>Scarica CSV</button>
           </div>
         </div>
@@ -166,11 +179,12 @@ export function ResultsStep(props: {
           <div class="empty-ok">{rows.length ? 'Nessuno da segnalare: chi ha dato disponibilità ha rinnovato.' : 'Nessuna disponibilità abbinata in questo periodo.'}</div>
         ) : (
           <table class="list results">
-            <thead><tr><th>Istruttore</th><th>Ultimo rinnovo</th><th>Stato</th><th>Disponibilità nel periodo</th></tr></thead>
+            <thead><tr><th>Istruttore</th>{hasEmail && <th>Email</th>}<th>Ultimo rinnovo</th><th>Stato</th><th>Disponibilità nel periodo</th></tr></thead>
             <tbody>
               {shown.map((r) => (
                 <tr>
                   <td><b>{r.member.display}</b><small class="muted block">{r.member.socioId}</small></td>
+                  {hasEmail && <td class="email">{r.member.email ? <a href={`mailto:${r.member.email}`}>{r.member.email}</a> : <span class="muted">—</span>}</td>}
                   <td class="num">{r.member.lastYear ?? '—'}</td>
                   <td><span class={`badge st-${r.status}`}>{STATUS_LABEL[r.status]}</span></td>
                   <td>

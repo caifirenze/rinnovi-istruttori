@@ -18,11 +18,11 @@ ws = wb.active
 ws.title = "Soci"
 ws.append(["CAI - Elenco istruttori scuola (DATI DI PROVA)"])
 ws.append([])
-ws.append(["Codice socio", "Cognome", "Nome", "Codice fiscale", "Data di nascita", "Categoria", "Qualifica", "Anno ultimo rinnovo"])
+ws.append(["Codice socio", "Cognome", "Nome", "Codice fiscale", "Data di nascita", "Categoria", "Qualifica", "Email", "Anno ultimo rinnovo"])
 QUALIFICHE = ["IA", "IAL", "IS", "ISA", "INA", "INAL", "Sezionale"]
 for sid, c, n, y in soci:
     cf = (c[:3] + n[:3]).upper().replace(" ", "X") + "80A01D612" + random.choice("XYZW")
-    ws.append([sid, c, n, cf, dt.date(1975, 1, 1) + dt.timedelta(days=random.randint(0, 9000)), "Ordinario", random.choice(QUALIFICHE), y])
+    ws.append([sid, c, n, cf, dt.date(1975, 1, 1) + dt.timedelta(days=random.randint(0, 9000)), "Ordinario", random.choice(QUALIFICHE), f"{n.split()[0].lower()}.{c.split()[-1].lower()}@example.org", y])
 wb.save("export_soci_finto.xlsx")
 
 # Corso alpinismo: una riga per istruttore, date (vere date Excel) nell'intestazione
